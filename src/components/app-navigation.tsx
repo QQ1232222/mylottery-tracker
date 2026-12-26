@@ -13,7 +13,8 @@ const PAGES = [
 ];
 
 export function AppNavigation() {
-  const pathname = usePathname();
+  // 網址結尾會帶 /，比對前先去掉
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   return (
     <nav aria-label="主選單" className="flex gap-1">
       {PAGES.map(({ href, label }) => {
