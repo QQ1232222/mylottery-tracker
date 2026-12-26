@@ -87,3 +87,15 @@ export const addCategory = (uid: string, name: string) =>
   setDoc(doc(categoriesOf(uid)), { name: name.trim(), created_at: Timestamp.now() });
 
 export const deleteCategory = (uid: string, id: string) => deleteDoc(doc(categoriesOf(uid), id));
+
+/** 單次匯入上限，配合 Firestore 整批寫入的限制 */
+export const MAX_IMPORT_WRITES = 500;
+
+/** 整批寫入匯入的紀錄與新賽事，全部成功或全部不寫入。 */
+export function importRecords(uid: string, records: readonly NewLedgerRecord[], newCategories: readonly string[]) {
+  const batch = writeBatch(getFirebaseServices().db);
+  const created_at = Timestamp.now();
+  for (const record of records) batch.set(doc(recordsOf(uid)), { ...record, created_at });
+  for (const name of newCategories) batch.set(doc(categoriesOf(uid)), { name, created_at });
+  return batch.commit();
+}

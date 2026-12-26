@@ -5,8 +5,8 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, Timestamp, updateDoc } from "firebase/firestore";
-import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, Timestamp, updateDoc, writeBatch } from "firebase/firestore";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 const bet = {
   record_type: "bet",
@@ -117,6 +117,28 @@ describe("新增紀錄", () => {
     ["金額全為 0 的出入金", { ...cashflow, deposit_amount: 0 }],
   ])("擋下%s", async (_label, data) => {
     await assertFails(setDoc(record("owner", "new"), data));
+  });
+});
+
+describe("Excel 整批匯入", () => {
+  function importBatch(lastRecord: object) {
+    const db = dbOf("owner");
+    const batch = writeBatch(db);
+    for (let index = 0; index < 499; index += 1) {
+      batch.set(doc(db, `users/owner/ledger_records/import-${index}`), { ...settledBet, sort_order: index });
+    }
+    batch.set(doc(db, "users/owner/ledger_records/import-last"), lastRecord);
+    return batch.commit();
+  }
+
+  it("可一次寫入 500 筆", async () => {
+    await assertSucceeds(importBatch(cashflow));
+  });
+
+  it("其中一筆不合規則時全部不寫入", async () => {
+    await assertFails(importBatch({ ...cashflow, bet_amount: 100 }));
+    const saved = await getDocs(collection(dbOf("owner"), "users/owner/ledger_records"));
+    expect(saved.size).toBe(2);
   });
 });
 

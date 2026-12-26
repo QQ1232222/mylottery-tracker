@@ -8,6 +8,7 @@ const PAGES = [
   { href: "/", label: "記帳" },
   { href: "/records", label: "明細" },
   { href: "/summary", label: "總表" },
+  { href: "/import", label: "匯入" },
 ];
 
 export function AppNavigation() {
