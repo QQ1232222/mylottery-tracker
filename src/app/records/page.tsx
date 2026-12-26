@@ -15,9 +15,9 @@ import { createDefaultPeriod, toDateRange } from "@/lib/select-period";
 export default function RecordsPage() {
   const { records } = useLedger();
   const [selection, setSelection] = useState(() => createDefaultPeriod(getTodayDate()));
-  // 先用完整歷史算出編號與餘額，再篩選日期
+  // 由舊到新用完整歷史算出編號與餘額，再篩選日期；最後才反過來讓最新的在最上面
   const allRows = useMemo(() => calculateLedgerRows(records), [records]);
-  const rows = filterByDateRange(allRows, toDateRange(selection));
+  const rows = filterByDateRange(allRows, toDateRange(selection)).reverse();
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
@@ -30,6 +30,7 @@ export default function RecordsPage() {
         </p>
       ) : (
         <>
+          <p className="text-sm text-muted-foreground">最新的在最上面。↑↓ 只能調整同一天內的順序。</p>
           <div className="hidden md:block">
             <LedgerTable rows={rows} />
           </div>

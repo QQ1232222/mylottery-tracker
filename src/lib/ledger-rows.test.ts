@@ -8,7 +8,7 @@ import { sampleLedgerRecords as sample } from "./sample-ledger-records";
 const numbers = (records: LedgerRecord[]) => calculateLedgerRows(records).map((row) => row.bet_number);
 const balances = (records: LedgerRecord[]) => calculateLedgerRows(records).map((row) => row.account_balance);
 
-function applyMove(records: LedgerRecord[], id: string, direction: "up" | "down") {
+function applyMove(records: LedgerRecord[], id: string, direction: "earlier" | "later") {
   const changes = new Map(moveRecordWithinDay(records, id, direction).map((c) => [c.id, c.sort_order]));
   return records.map((record) => ({ ...record, sort_order: changes.get(record.id) ?? record.sort_order }));
 }
@@ -50,20 +50,20 @@ describe("動態編號與滾動餘額", () => {
 
 describe("同日順序微調", () => {
   it("下移後編號與餘額同步更新，最終餘額不變", () => {
-    const rows = calculateLedgerRows(applyMove(sample, "sample-6", "down"));
+    const rows = calculateLedgerRows(applyMove(sample, "sample-6", "later"));
     expect(rows.slice(5, 7).map((row) => row.id)).toEqual(["sample-7", "sample-6"]);
     expect(rows.slice(5, 7).map((row) => row.account_balance)).toEqual([13000, 12000]);
     expect(rows.at(-1)?.account_balance).toBe(7000);
   });
 
   it("不可跨日移動", () => {
-    expect(moveRecordWithinDay(sample, "sample-3", "up")).toEqual([]);
-    expect(moveRecordWithinDay(sample, "sample-9", "down")).toEqual([]);
+    expect(moveRecordWithinDay(sample, "sample-3", "earlier")).toEqual([]);
+    expect(moveRecordWithinDay(sample, "sample-9", "later")).toEqual([]);
   });
 
   it("權重相同時仍可對調", () => {
     const tied = sample.map((record) => ({ ...record, sort_order: 1 }));
-    const rows = calculateLedgerRows(applyMove(tied, "sample-9", "up"));
+    const rows = calculateLedgerRows(applyMove(tied, "sample-9", "earlier"));
     expect(rows.slice(-2).map((row) => row.id)).toEqual(["sample-9", "sample-8"]);
   });
 
@@ -71,7 +71,7 @@ describe("同日順序微調", () => {
     const withPending = sample.map((record) =>
       record.id === "sample-6" ? { ...record, status: "pending" as const, payout_amount: null } : record,
     );
-    const rows = calculateLedgerRows(applyMove(withPending, "sample-7", "up"));
+    const rows = calculateLedgerRows(applyMove(withPending, "sample-7", "earlier"));
     expect(rows.slice(4, 6).map((row) => row.id)).toEqual(["sample-7", "sample-5"]);
   });
 });

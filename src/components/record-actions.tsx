@@ -6,9 +6,10 @@ import type { LedgerRecord } from "@/lib/ledger-record-types";
 import { updateSortOrders } from "@/lib/ledger-repository";
 import { moveRecordWithinDay } from "@/lib/move-record-within-day";
 
+// 明細最新的在最上面，所以往上移等於排到當天較晚的位置
 const DIRECTIONS = [
-  { direction: "up", label: "上移", Icon: ArrowUp },
-  { direction: "down", label: "下移", Icon: ArrowDown },
+  { direction: "later", label: "上移", Icon: ArrowUp },
+  { direction: "earlier", label: "下移", Icon: ArrowDown },
 ] as const;
 
 /** 同日上移、下移與刪除。已存檔紀錄沒有編輯功能。 */
