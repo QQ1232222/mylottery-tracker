@@ -69,7 +69,7 @@ export default function ImportPage() {
             <ImportPreview key={step.fileId} rows={step.result.rows} onConfirm={confirm} />
           )}
           {step.name === "read" && !step.result.ok && (
-            <div role="alert" className="space-y-2 text-red-600">
+            <div role="alert" className="space-y-2 text-loss">
               <p>{step.result.message}</p>
               <ul className="list-disc pl-5">
                 {step.result.details.map((detail) => (
@@ -88,7 +88,7 @@ export default function ImportPage() {
             </p>
           )}
           {step.name === "failed" && (
-            <p role="alert" className="text-red-600">
+            <p role="alert" className="text-loss">
               匯入失敗，沒有寫入任何資料。請檢查網路後重新選檔。
             </p>
           )}

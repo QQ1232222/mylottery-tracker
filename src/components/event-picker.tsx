@@ -103,7 +103,7 @@ export function EventPicker({ selected, onChange }: EventPickerProps) {
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-loss">
           {error}
         </p>
       )}

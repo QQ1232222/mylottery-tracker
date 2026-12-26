@@ -37,7 +37,7 @@ export function BackupCard() {
         </Button>
         {status === "done" && <p role="status">已產生備份檔，請到「下載」資料夾查看。</p>}
         {status === "failed" && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-loss">
             備份失敗，請檢查網路後再試一次。
           </p>
         )}

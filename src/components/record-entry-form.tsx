@@ -64,7 +64,7 @@ export function RecordEntryForm() {
           </div>
           <p className="text-sm text-muted-foreground">只填入金或出金時不用選賽事。</p>
           {feedback && (
-            <p role={feedback.isError ? "alert" : "status"} className={feedback.isError ? "text-sm text-red-600" : "text-sm"}>
+            <p role={feedback.isError ? "alert" : "status"} className={feedback.isError ? "text-sm text-loss" : "text-sm"}>
               {feedback.text}
             </p>
           )}

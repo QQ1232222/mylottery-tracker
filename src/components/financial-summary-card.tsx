@@ -47,8 +47,8 @@ export function FinancialSummaryCard({ summary }: { summary: FinancialSummary })
               <dd
                 className={cn(
                   "text-base tabular-nums",
-                  row.tone === "loss" && "text-red-600",
-                  row.tone === "gain" && "text-green-700",
+                  row.tone === "loss" && "text-loss",
+                  row.tone === "gain" && "text-gain",
                 )}
               >
                 {row.value}

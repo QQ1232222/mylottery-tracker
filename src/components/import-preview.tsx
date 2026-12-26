@@ -43,7 +43,7 @@ export function ImportPreview({ rows, onConfirm }: ImportPreviewProps) {
         {plan.duplicateCount > 0 && `另外 ${plan.duplicateCount} 筆已經在帳本裡，會略過。`}
       </p>
       {mismatch ? (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-loss">
           對帳不符：第 {mismatch.row_number} 列，Excel 的帳戶金額是 {formatAmount(mismatch.excel_balance)}，重算是{" "}
           {formatAmount(mismatch.calculated_balance)}。建議先檢查 Excel 再匯入。
         </p>
@@ -73,7 +73,7 @@ export function ImportPreview({ rows, onConfirm }: ImportPreviewProps) {
       )}
       <p className="text-muted-foreground">投注編號會重新連續編號，可能和 Excel 不同。匯入後金額不能修改，只能刪除重輸。</p>
       {isTooLarge && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-loss">
           一次最多匯入 {MAX_IMPORT_WRITES} 筆（含新賽事），請把 Excel 分成幾份再匯入。
         </p>
       )}

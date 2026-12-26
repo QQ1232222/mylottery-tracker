@@ -60,7 +60,7 @@ export function PendingBetRow({ record }: { record: LedgerRecord }) {
         />
       </div>
       {payout === "invalid" && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-loss">
           請填 0 以上的整數。
         </p>
       )}
