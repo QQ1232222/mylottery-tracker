@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BackupCard } from "@/components/backup-card";
 import { ImportPreview } from "@/components/import-preview";
 import { useLedger } from "@/components/ledger-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,7 +40,8 @@ export default function ImportPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
+    <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+      <BackupCard />
       <Card>
         <CardHeader>
           <CardTitle>匯入 Excel</CardTitle>

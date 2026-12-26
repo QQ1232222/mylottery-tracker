@@ -9,7 +9,7 @@ const PAGES = [
   { href: "/records", label: "明細" },
   { href: "/events", label: "賽事" },
   { href: "/summary", label: "總表" },
-  { href: "/import", label: "匯入" },
+  { href: "/import", label: "備份" },
 ];
 
 export function AppNavigation() {
