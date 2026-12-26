@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 沒有寫在這裡的路徑與動作，一律拒絕。
+
+    // 本人，而且在白名單內
+    function isAllowedOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/allowed_users/$(uid));
+    }
+
+    function isAmount(value) {
+      return value is int && value >= 0;
+    }
+
+    // 白名單：只能查自己在不在名單內；新增與刪除只能從 Firebase Console 操作
+    match /allowed_users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/sport_categories/{categoryId} {
+      function isValidCategory(data) {
+        return data.keys().hasOnly(['name', 'created_at'])
+          && data.name is string
+          && data.name.size() > 0
+          && data.name.size() <= 30
+          && !data.name.matches('.*/.*')
+          && data.created_at is timestamp;
+      }
+
+      allow read, delete: if isAllowedOwner(uid);
+      allow create: if isAllowedOwner(uid) && isValidCategory(request.resource.data);
+    }
+
+    match /users/{uid}/ledger_records/{recordId} {
+      function hasValidShape(data) {
+        let fields = ['record_type', 'status', 'bet_date', 'sort_order', 'events_array',
+          'events_display', 'is_parlay', 'deposit_amount', 'withdrawal_amount',
+          'bet_amount', 'payout_amount', 'created_at'];
+        return data.keys().hasOnly(fields)
+          && data.keys().hasAll(fields)
+          && data.bet_date is string
+          && data.bet_date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.sort_order is int
+          && data.events_array is list
+          && isAmount(data.deposit_amount)
+          && isAmount(data.withdrawal_amount)
+          && isAmount(data.bet_amount)
+          && data.created_at is timestamp;
+      }
+
+      // 純出入金：直接正式存檔
+      function isValidCashflow(data) {
+        return data.record_type == 'cashflow'
+          && data.status == 'settled'
+          && data.deposit_amount + data.withdrawal_amount > 0
+          && data.bet_amount == 0
+          && data.payout_amount == 0
+          && data.events_array.size() == 0
+          && data.events_display == '帳戶出入金'
+          && data.is_parlay == false;
+      }
+
+      // 一般投注：不可混填出入金；settled 供 Excel 匯入歷史紀錄使用
+      function isValidBet(data) {
+        return data.record_type == 'bet'
+          && data.bet_amount > 0
+          && data.deposit_amount == 0
+          && data.withdrawal_amount == 0
+          && data.events_array.size() > 0
+          && data.events_display == data.events_array.join('/')
+          && data.is_parlay == (data.events_array.size() >= 2)
+          && ((data.status == 'pending' && data.payout_amount == null)
+            || (data.status == 'settled' && isAmount(data.payout_amount)));
+      }
+
+      function changedOnly(fields) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+      }
+
+      // 待輸入區補填中獎金額，轉為正式存檔
+      function isSettling() {
+        return resource.data.status == 'pending'
+          && request.resource.data.status == 'settled'
+          && isAmount(request.resource.data.payout_amount)
+          && changedOnly(['status', 'payout_amount']);
+      }
+
+      function isReordering() {
+        return changedOnly(['sort_order']) && request.resource.data.sort_order is int;
+      }
+
+      allow read, delete: if isAllowedOwner(uid);
+      allow create: if isAllowedOwner(uid)
+        && hasValidShape(request.resource.data)
+        && (isValidCashflow(request.resource.data) || isValidBet(request.resource.data));
+      allow update: if isAllowedOwner(uid) && (isSettling() || isReordering());
+    }
+  }
+}

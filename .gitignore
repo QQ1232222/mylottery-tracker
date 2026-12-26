@@ -1,0 +1,45 @@
+# ===== 個人資料：絕對不可上傳 =====
+# 帳務檔案（Excel、CSV、匯出備份）
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+*.ods
+*.csv
+*.tsv
+*backup*.json
+*備份*
+# 個人文件（內含真實帳務數字與作者姓名）
+*.doc
+*.docx
+*.pdf
+# 個人專用資料夾：不想上傳的東西都放這裡
+/private/
+
+# ===== 金鑰與環境設定 =====
+.env*
+!.env.example
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+*Firebase*.txt
+.claude/settings.local.json
+
+# ===== 套件與建置產物 =====
+node_modules/
+.next/
+out/
+build/
+coverage/
+.firebase/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+Thumbs.db
+
+# ===== 本機測試工具 =====
+/.tools/
+*-debug.log
