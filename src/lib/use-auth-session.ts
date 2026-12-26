@@ -1,10 +1,11 @@
 "use client";
 
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { doc, getDocFromServer } from "firebase/firestore";
 import { useCallback, useEffect, useState } from "react";
 import { describeSignInError } from "./describe-sign-in-error";
 import { getFirebaseServices, isFirebaseConfigured } from "./firebase-client";
+import { signInWithGoogle } from "./sign-in-with-google";
 
 export type AuthSession =
   | { status: "not-configured" }
@@ -59,9 +60,7 @@ export function useAuthSession() {
 
   const signIn = useCallback(async () => {
     try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      await signInWithPopup(getFirebaseServices().auth, provider);
+      await signInWithGoogle();
     } catch (error) {
       setSession({ status: "signed-out", message: describeSignInError(error) });
     }

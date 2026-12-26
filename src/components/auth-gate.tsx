@@ -1,5 +1,6 @@
 "use client";
 
+import type { User } from "firebase/auth";
 import type { ReactNode } from "react";
 import { SignInScreen } from "@/components/sign-in-screen";
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,12 @@ function StatusScreen({ children }: { children: ReactNode }) {
   );
 }
 
+interface AuthGateProps {
+  children: (account: { user: User; signOutUser: () => void }) => ReactNode;
+}
+
 /** 只有白名單內的帳號登入後才會顯示內容。 */
-export function AuthGate({ children }: { children: ReactNode }) {
+export function AuthGate({ children }: AuthGateProps) {
   const { session, signIn, signOutUser, retry } = useAuthSession();
 
   switch (session.status) {
@@ -49,16 +54,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </StatusScreen>
       );
     case "authorized":
-      return (
-        <>
-          <header className="mx-auto flex w-full max-w-2xl items-center justify-between gap-4 px-4 pt-4 text-sm">
-            <span className="truncate text-muted-foreground">{session.user.email}</span>
-            <Button variant="outline" onClick={signOutUser}>
-              登出
-            </Button>
-          </header>
-          {children}
-        </>
-      );
+      return children({ user: session.user, signOutUser });
   }
 }

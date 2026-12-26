@@ -1,16 +1,16 @@
-import { AuthGate } from "@/components/auth-gate";
-import { FinancialSummaryCard } from "@/components/financial-summary-card";
-import { calculateFinancialSummary } from "@/lib/calculate-financial-summary";
-import { sampleLedgerRecords } from "@/lib/sample-ledger-records";
+"use client";
 
-export default function HomePage() {
+import { PendingBetsSection } from "@/components/pending-bets-section";
+import { RecordEntryForm } from "@/components/record-entry-form";
+
+export default function EntryPage() {
   return (
-    <AuthGate>
-      <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-6 sm:py-10">
-        <h1 className="text-2xl font-semibold">運彩記帳</h1>
-        <p className="rounded-lg bg-muted px-3 py-2 text-sm">目前顯示的是虛構的範例資料，還沒有連接你的帳本。</p>
-        <FinancialSummaryCard summary={calculateFinancialSummary(sampleLedgerRecords)} />
-      </main>
-    </AuthGate>
+    <main className="mx-auto max-w-5xl px-4 py-6">
+      <h1 className="sr-only">記帳</h1>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <RecordEntryForm />
+        <PendingBetsSection />
+      </div>
+    </main>
   );
 }

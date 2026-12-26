@@ -41,7 +41,7 @@ const record = (uid: string | null, id: string) => doc(dbOf(uid), `users/owner/l
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-rules-test",
+    projectId: "demo-betting-ledger",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
