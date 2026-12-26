@@ -2,7 +2,13 @@
 const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 if (!projectId?.startsWith("demo-")) throw new Error("只能在模擬專案執行");
 
-const idToken = JSON.stringify({ sub: "test-owner", email: "owner@example.com", email_verified: true });
+const idToken = JSON.stringify({
+  sub: "test-owner",
+  email: "owner@example.com",
+  email_verified: true,
+  name: "測試帳號",
+  picture: "http://localhost:3000/favicon.ico",
+});
 const signIn = await fetch(
   "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=demo",
   {
