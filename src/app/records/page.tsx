@@ -10,14 +10,11 @@ import { calculateBetTotals } from "@/lib/calculate-bet-totals";
 import { calculateLedgerRows } from "@/lib/calculate-rolling-balance";
 import { filterByDateRange } from "@/lib/filter-by-date-range";
 import { getTodayDate } from "@/lib/get-today-date";
-import { toDateRange, type PeriodSelection } from "@/lib/select-period";
+import { createDefaultPeriod, toDateRange } from "@/lib/select-period";
 
 export default function RecordsPage() {
   const { records } = useLedger();
-  const [selection, setSelection] = useState<PeriodSelection>(() => {
-    const today = getTodayDate();
-    return { mode: "all", date: today, start: today, end: today };
-  });
+  const [selection, setSelection] = useState(() => createDefaultPeriod(getTodayDate()));
   // 先用完整歷史算出編號與餘額，再篩選日期
   const allRows = useMemo(() => calculateLedgerRows(records), [records]);
   const rows = filterByDateRange(allRows, toDateRange(selection));

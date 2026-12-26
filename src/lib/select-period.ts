@@ -23,3 +23,8 @@ export function toDateRange({ mode, date, start, end }: PeriodSelection): DateRa
       return start <= end ? { start, end } : { start: end, end: start };
   }
 }
+
+/** 預設顯示全部歷史，切換到其他範圍時從今天開始。 */
+export function createDefaultPeriod(today: string): PeriodSelection {
+  return { mode: "all", date: today, start: today, end: today };
+}

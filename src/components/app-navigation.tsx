@@ -7,6 +7,7 @@ import { cn } from "@/lib/merge-class-names";
 const PAGES = [
   { href: "/", label: "記帳" },
   { href: "/records", label: "明細" },
+  { href: "/events", label: "賽事" },
   { href: "/summary", label: "總表" },
   { href: "/import", label: "匯入" },
 ];
@@ -23,7 +24,7 @@ export function AppNavigation() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-11 items-center rounded-lg px-3 text-sm",
+              "flex h-11 items-center rounded-lg px-2 text-sm sm:px-3",
               active ? "bg-muted font-semibold" : "text-muted-foreground hover:text-foreground",
             )}
           >
